@@ -25,3 +25,6 @@ env/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Claude Code (personal/local settings, not shared with the team)
+.claude/settings.local.json

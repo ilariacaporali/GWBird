@@ -1,6 +1,6 @@
 import numpy as np
 import mpmath as mp
-from numpy import sin, pi
+from numpy import sin, pi, sqrt
 from gwbird import detectors 
 from gwbird.skymap import Basis, AngularPatternFunction
 from gwbird.utils import c
@@ -120,7 +120,70 @@ class Response:
             integrand = overlap_integrand(Theta, Phi, psi, c1, xA1, xB1, l1, c2, xA2, xB2, l2, f, pol) # gamma values
             integral = np.trapezoid( np.trapezoid(integrand, theta, axis=1), phi)
             return np.real(integral)
-    
+
+
+        def overlap_func_rotated(dets, coeffs, psi, f, pol):
+
+            '''
+            Overlap reduction function for a channel built as a linear combination of three
+            individual detector responses, e.g. LISA/ET A, E, T from X, Y, Z:
+            A = (Z-X)/sqrt(2), E = (X-2Y+Z)/sqrt(6), T = (X+Y+Z)/sqrt(3).
+
+            Forming T as auto_XX + 2*cross_XY (i.e. combining already-squared/cross-correlated
+            and already sky-integrated X/Y terms) only cancels at the level of the full sky
+            integral: the integrand itself still has O(1) swings across the sky that merely
+            average out, so the quadrature is still limited by float64 roundoff on O(1)
+            numbers (and the X/Y pair is only a stand-in for X,Y,Z, valid by symmetry after
+            integrating, not point by point on the sky).
+
+            Instead, this rotates the three *complex response amplitudes* F_X, F_Y, F_Z
+            pointwise on the sky into F_A/F_E/F_T *before* forming the (squared) overlap
+            integrand. Summing comparable-size complex numbers is numerically benign (the
+            absolute error stays at the roundoff level regardless of how small the sum turns
+            out to be), and the T channel's null response at low frequency is a pointwise
+            (direction-independent) suppression -- so the rotated integrand is already small
+            at every sky position, and the sky quadrature never has to recover a tiny
+            difference of large numbers.
+
+            Parameters:
+            - dets: tuple of 3 detectors, each (c, xA, xB, L), ordered (X, Y, Z)
+            - coeffs: tuple of 3 floats, the (X, Y, Z) weights (e.g. (1,1,1)/sqrt(3) for T)
+            - psi: float (Polarization angle in radians)
+            - f: array_like (Frequency in Hz)
+            - pol: str (Polarization of the signal, 't' for tensor, 'v' for vector, 's' for scalar, 'I' for intensity, 'V' for circular)
+
+            Return:
+            - gamma: array_like (Overlap reduction function)
+            '''
+            N = 100
+            theta = np.linspace(0, np.pi, N)
+            phi = np.linspace(0, 2*np.pi, N)
+            Theta, Phi = np.meshgrid(theta, phi)
+
+            F_rot = None
+            for (c, xA, xB, L), coeff in zip(dets, coeffs):
+                F = AngularPatternFunction.F(Theta, Phi, psi, c, xA, xB, f, L)
+                if F_rot is None:
+                    F_rot = [coeff * comp for comp in F]
+                else:
+                    F_rot = [acc + coeff * comp for acc, comp in zip(F_rot, F)]
+
+            if pol == 't' or pol == 'I':
+                gamma_ij = (5/(8*pi))*( F_rot[0]*np.conj(F_rot[0]) + F_rot[1]*np.conj(F_rot[1])) *sin(Theta)
+            elif pol == 'v':
+                gamma_ij = (5/(8*pi))*( F_rot[2]*np.conj(F_rot[2]) + F_rot[3]*np.conj(F_rot[3])) *sin(Theta)
+            elif pol == 's':
+                k = 0
+                xi = 1/3 * ((1+2*k)/(1+k))
+                gamma_ij = xi * 15/(1+2*k)/(4*pi)*( F_rot[4]*np.conj(F_rot[4]) + k*F_rot[5]*np.conj(F_rot[5]) ) * sin(Theta)
+            elif pol == 'V':
+                gamma_ij = 1j*(5/(8*pi))*( F_rot[0]*np.conj(F_rot[1]) - F_rot[1]*np.conj(F_rot[0])) *sin(Theta)
+            else:
+                raise ValueError('Unknown polarization')
+
+            integral = np.trapezoid( np.trapezoid(gamma_ij, theta, axis=1), phi)
+            return np.real(integral)
+
 
         def get_detector_params(det):
             if isinstance(det, str):
@@ -166,24 +229,24 @@ class Response:
         if isinstance(det2, list):
             name2 = det2[4]  # Custom detectors have a name in the 5th element
 
-        # Special handling for LISA and ET cases
+        # Special handling for LISA and ET cases: A = (Z-X)/sqrt(2), E = (X-2Y+Z)/sqrt(6),
+        # T = (X+Y+Z)/sqrt(3) -- rotating the response amplitudes of the three real arms
+        # (see overlap_func_rotated) rather than combining already-integrated X/Y auto and
+        # cross terms, which loses precision for T at low frequency.
         special_map = {
-            ('LISA A', 'LISA A'): ('LISA X', 'LISA Y', -1.),
-            ('LISA E', 'LISA E'): ('LISA X', 'LISA Y', -1.),
-            ('LISA T', 'LISA T'): ('LISA X', 'LISA Y', 2.),
-            ('ET A', 'ET A'): ('ET X', 'ET Y', -1),
-            ('ET E', 'ET E'): ('ET X', 'ET Y', -1),
-            ('ET T', 'ET T'): ('ET X', 'ET Y', 2)
+            ('LISA A', 'LISA A'): ('LISA X', 'LISA Y', 'LISA Z', (-1/sqrt(2), 0.0, 1/sqrt(2))),
+            ('LISA E', 'LISA E'): ('LISA X', 'LISA Y', 'LISA Z', (1/sqrt(6), -2/sqrt(6), 1/sqrt(6))),
+            ('LISA T', 'LISA T'): ('LISA X', 'LISA Y', 'LISA Z', (1/sqrt(3), 1/sqrt(3), 1/sqrt(3))),
+            ('ET A', 'ET A'): ('ET X', 'ET Y', 'ET Z', (-1/sqrt(2), 0.0, 1/sqrt(2))),
+            ('ET E', 'ET E'): ('ET X', 'ET Y', 'ET Z', (1/sqrt(6), -2/sqrt(6), 1/sqrt(6))),
+            ('ET T', 'ET T'): ('ET X', 'ET Y', 'ET Z', (1/sqrt(3), 1/sqrt(3), 1/sqrt(3))),
         }
 
         # Check if det1 and det2 match any special combinations
         if (name1, name2) in special_map:
-            det_x, det_y, factor = special_map[(name1, name2)]
-            c1, xA1, xB1, l1, _ = detectors.detector(det_x, shift_angle=None)
-            c2, xA2, xB2, l2, _ = detectors.detector(det_y, shift_angle=None)
-            auto = overlap_func(xA1, xB1, c1, l1, xA1, xB1, c1, l1, psi, f, pol)
-            cross = overlap_func(xA1, xB1, c1, l1, xA2, xB2, c2, l2, psi, f, pol)
-            return auto + factor * cross
+            det_x, det_y, det_z, coeffs = special_map[(name1, name2)]
+            dets = tuple(detectors.detector(d, shift_angle=None)[:4] for d in (det_x, det_y, det_z))
+            return overlap_func_rotated(dets, coeffs, psi, f, pol)
 
         # Check for invalid combinations
         special_channels = {'LISA A', 'LISA E', 'LISA T', 'ET A', 'ET E', 'ET T'}
