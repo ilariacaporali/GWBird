@@ -1,0 +1,142 @@
+{
+  "overlap_LIGO_HL_t": {
+    "seconds": 0.21229104115627706,
+    "peak_MiB": 264.11494636535645
+  },
+  "overlap_ET2L45_t": {
+    "seconds": 0.20368729112669826,
+    "peak_MiB": 264.1111822128296
+  },
+  "overlap_LIGO_HL_V": {
+    "seconds": 0.20293933292850852,
+    "peak_MiB": 264.1107349395752
+  },
+  "overlap_LISA_AA_t": {
+    "seconds": 0.3312425841577351,
+    "peak_MiB": 355.66568183898926
+  },
+  "overlap_LISA_TT_t": {
+    "seconds": 0.336002292111516,
+    "peak_MiB": 355.665491104126
+  },
+  "overlap_LISA_TT_V": {
+    "seconds": 0.33597558294422925,
+    "peak_MiB": 355.665491104126
+  },
+  "overlap_ET_TT_t": {
+    "seconds": 0.3394667499233037,
+    "peak_MiB": 355.6656436920166
+  },
+  "overlap_LIGO_HL_t_nf1000": {
+    "seconds": 3.0576074589043856,
+    "peak_MiB": 2598.7055683135986
+  },
+  "overlap_LISA_TT_t_nf1000": {
+    "seconds": 5.276255332864821,
+    "peak_MiB": 3514.234888076782
+  },
+  "pls_LIGO_HL": {
+    "seconds": 0.2748694580513984,
+    "peak_MiB": 264.2071542739868
+  },
+  "pls_LISA_network": {
+    "seconds": 15.539544750005007,
+    "peak_MiB": 3514.2907161712646
+  },
+  "get_NANOGrav_pulsars": {
+    "seconds": 32.27441666694358,
+    "peak_MiB": 15.111067771911621
+  },
+  "overlap_PTA_t": {
+    "seconds": 304.80667629186064,
+    "peak_MiB": 289.171236038208
+  },
+  "pls_PTA_t": {
+    "seconds": 301.1097490831744,
+    "peak_MiB": 283.2732820510864
+  },
+  "pls_ET_triangular": {
+    "seconds": 1.2998557081446052,
+    "peak_MiB": 355.81551933288574
+  },
+  "overlap_custom_t": {
+    "seconds": 0.20648599998094141,
+    "peak_MiB": 264.11084175109863
+  },
+  "pls_custom": {
+    "seconds": 0.26990145817399025,
+    "peak_MiB": 264.1606044769287
+  },
+  "pls_2pol_HLV_v": {
+    "seconds": 0.9399397079832852,
+    "peak_MiB": 264.25882720947266
+  },
+  "pls_3pol_HLV_t": {
+    "seconds": 1.9569626250304282,
+    "peak_MiB": 264.26848793029785
+  },
+  "pls_3pol_HLV_s": {
+    "seconds": 1.9691806249320507,
+    "peak_MiB": 264.2684335708618
+  },
+  "snr_LIGO_HL": {
+    "seconds": 0.2158814591821283,
+    "peak_MiB": 264.11118507385254
+  },
+  "snr_HLV": {
+    "seconds": 0.6528118341229856,
+    "peak_MiB": 264.25596141815186
+  },
+  "snr_ET2L45": {
+    "seconds": 0.21181608294136822,
+    "peak_MiB": 264.1117362976074
+  },
+  "snr_LISA": {
+    "seconds": 18.20338249998167,
+    "peak_MiB": 3514.274929046631
+  },
+  "det_geometry": {
+    "seconds": 0.001220958074554801,
+    "peak_MiB": 0.0102386474609375
+  },
+  "det_geometry_ET_L2": {
+    "seconds": 0.0021752500906586647,
+    "peak_MiB": 0.010359764099121094
+  },
+  "lisa_noise_AET": {
+    "seconds": 0.00040062516927719116,
+    "peak_MiB": 0.047210693359375
+  },
+  "snr_PTA": {
+    "seconds": 311.9747980828397,
+    "peak_MiB": 283.5252056121826
+  },
+  "aniso_R_ell_LIGO_HL_l0": {
+    "seconds": 0.24332354101352394,
+    "peak_MiB": 264.11363410949707
+  },
+  "aniso_R_ell_LIGO_HL_l1": {
+    "seconds": 0.6323584159836173,
+    "peak_MiB": 264.11266899108887
+  },
+  "aniso_R_ell_LIGO_HL_l2": {
+    "seconds": 1.0447002910077572,
+    "peak_MiB": 264.11194038391113
+  },
+  "aniso_R_ell_ETXY_l2_v": {
+    "seconds": 1.0422092920634896,
+    "peak_MiB": 264.1120319366455
+  },
+  "aniso_APLS_ell_LIGO_HL_l2": {
+    "seconds": 1.1592509590554982,
+    "peak_MiB": 264.11279487609863
+  },
+  "aniso_R_ell_PTA_l1": {
+    "seconds": 273.2543715829961,
+    "peak_MiB": 70.29273509979248
+  },
+  "aniso_APLS_ell_PTA_l1": {
+    "seconds": 261.3374874580186,
+    "peak_MiB": 75.93666362762451
+  }
+}

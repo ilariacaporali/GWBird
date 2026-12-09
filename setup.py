@@ -22,6 +22,10 @@ setup(
         "pint-pulsar",
 
     ],
+    extras_require={
+        # optional JAX backend (gwbird.jax); tested with jax 0.7 and 0.10
+        "jax": ["jax>=0.7"],
+    },
     author="Ilaria Caporali, Angelo Ricciardone",
     description="A package for gravitational wave background characterization",
     long_description=long_description,
