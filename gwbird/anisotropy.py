@@ -215,7 +215,7 @@ class AngularResponse:
                 total = 0
                 for m in np.arange(-ell, ell+1):
                     total += np.abs((1 + np.exp(-4j*np.pi*m/3)) * Rellm(ell, m, u1, v1, c1, u1, v1, c1, psi, f, pol, L1, L2)
-                                    - 2 * Rellm(ell, m, u1, v1, c1, u2, v2, c2, psi, f, pol, 1, L2))**2
+                                    - 2 * Rellm(ell, m, u1, v1, c1, u2, v2, c2, psi, f, pol, L1, L2))**2
                 return np.sqrt(total/4)
 
             def R_TT_ell(ell, c1, u1, v1, c2, u2, v2, f, pol, L1, L2, psi):
